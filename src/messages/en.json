@@ -1,0 +1,42 @@
+{
+  "HomePage": {
+    "title": "Welcome to Islamic AI",
+    "subtitle": "Explore the Quran and Hadith with AI-powered insights",
+    "getStarted": "Get Started"
+  },
+  "Navigation": {
+    "home": "Home",
+    "search": "Search",
+    "chat": "Chat",
+    "history": "History",
+    "settings": "Settings",
+    "logout": "Logout",
+    "login": "Login"
+  },
+  "Auth": {
+    "email": "Email",
+    "password": "Password",
+    "login": "Login",
+    "register": "Register",
+    "dontHaveAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "forgotPassword": "Forgot password?"
+  },
+  "Search": {
+    "quran": "Quran Search",
+    "hadith": "Hadith Search",
+    "placeholder": "Search...",
+    "results": "Results"
+  },
+  "Chat": {
+    "title": "AI Chat",
+    "placeholder": "Type your message...",
+    "send": "Send",
+    "loading": "Loading..."
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "recentSearches": "Recent Searches",
+    "statistics": "Statistics"
+  }
+}

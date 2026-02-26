@@ -1,0 +1,104 @@
+.chat-input-container {
+  border-top: 1px solid #e0e0e0;
+  background: #ffffff;
+  backdrop-filter: blur(10px);
+  padding: 1.5rem;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.dark .chat-input-container {
+  border-top: 1px solid #3a3a4a;
+  background: #1e1e2e;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.chat-input-form {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark .input-wrapper {
+  border: 2px solid #3a3a4a;
+  background: #252533;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.input-wrapper:focus-within {
+  border-color: #667eea;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+  transform: translateY(-2px);
+}
+
+.dark .input-wrapper:focus-within {
+  border-color: #8890ff;
+  box-shadow: 0 6px 20px rgba(136, 144, 255, 0.3);
+}
+
+.message-textarea {
+  flex: 1;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 0.5rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  min-height: 44px;
+  max-height: 200px;
+  background: transparent;
+  color: hsl(var(--foreground));
+}
+
+.message-textarea::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+.message-textarea:disabled {
+  background: transparent;
+  opacity: 0.6;
+}
+
+.send-btn {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.send-btn:hover:not(:disabled) {
+  transform: scale(1.05) rotate(5deg);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+}
+
+.send-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
