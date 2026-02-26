@@ -464,6 +464,131 @@ class ApiClient {
   }
 
   /**
+   * Stream with SSE event handlers
+   * Handles specific event types: token, citation, done, error
+   * 
+   * @param endpoint - API endpoint path or absolute URL
+   * @param handlers - Callback functions for different event types
+   * @param signal - Optional AbortSignal for cancellation
+   */
+  async streamWithEvents(
+    endpoint: string,
+    handlers: {
+      onToken?: (token: string) => void;
+      onCitation?: (citation: { id: string; source: string; page?: number; text?: string }) => void;
+      onDone?: () => void;
+      onError?: (error: Error) => void;
+    },
+    signal?: AbortSignal
+  ): Promise<void> {
+    const url = `${this.baseUrl}${endpoint}`;
+
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        ...this.getClientRequestConfig(),
+        headers: {
+          ...this.getAuthHeaders(),
+        },
+        signal,
+      });
+
+      if (!response.ok) {
+        const error = new Error(`Streaming failed: ${response.status}`);
+        handlers.onError?.(error);
+        throw error;
+      }
+
+      if (!response.body) {
+        const error = new Error("Response body is empty");
+        handlers.onError?.(error);
+        throw error;
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) {
+            handlers.onDone?.();
+            break;
+          }
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            this.handleSSELine(line, handlers);
+          }
+        }
+
+        // Process remaining buffer
+        if (buffer) {
+          this.handleSSELine(buffer, handlers);
+        }
+      } finally {
+        reader.releaseLock();
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        // Stream was cancelled
+        return;
+      }
+      handlers.onError?.(error instanceof Error ? error : new Error(String(error)));
+    }
+  }
+
+  /**
+   * Handle a single SSE line
+   */
+  private handleSSELine(
+    line: string,
+    handlers: {
+      onToken?: (token: string) => void;
+      onCitation?: (citation: { id: string; source: string; page?: number; text?: string }) => void;
+      onDone?: () => void;
+      onError?: (error: Error) => void;
+    }
+  ): void {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed === ':') return;
+
+    if (trimmed === '[DONE]') {
+      handlers.onDone?.();
+      return;
+    }
+
+    if (!trimmed.startsWith('data:')) return;
+
+    const dataStr = trimmed.slice(5).trim();
+    if (!dataStr) return;
+
+    try {
+      const data = JSON.parse(dataStr);
+
+      if (data.type === 'token') {
+        handlers.onToken?.(data.token || '');
+      } else if (data.type === 'citation') {
+        handlers.onCitation?.(data.citation);
+      } else if (data.type === 'error') {
+        handlers.onError?.(new Error(data.message || 'Stream error'));
+      } else if (data.type === 'done') {
+        handlers.onDone?.();
+      } else if (typeof data.token === 'string') {
+        // Fallback for simple token events
+        handlers.onToken?.(data.token);
+      }
+    } catch (error) {
+      // Silently ignore JSON parse errors
+      console.debug('[ApiClient] Failed to parse SSE line:', dataStr);
+    }
+  }
+
+  /**
    * Clear request cache
    */
   clearCache(): void {

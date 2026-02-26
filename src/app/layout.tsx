@@ -8,9 +8,9 @@ import "@/globals.css";
  * Internationalization is handled by [locale] layout
  */
 export const metadata: Metadata = {
-  title: 'Islamic AI - Explore Quran & Hadith',
+  title: 'Islamic AI - Chat',
   description: 'AI-powered Islamic learning platform with RTL support',
-  keywords: 'Islamic AI, Quran, Hadith, Learning',
+  keywords: 'Islamic AI, Learning',
   authors: [{ name: 'Islamic AI Team' }],
   openGraph: {
     title: 'Islamic AI',

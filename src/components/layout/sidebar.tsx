@@ -12,17 +12,18 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Mobile toggle button */}
+      {/* Toggle button for mobile/tablet; hide on large screens */}
       <button
         onClick={toggleSidebar}
-        className="fixed bottom-4 right-4 z-40 rounded-lg bg-blue-600 p-3 text-white md:hidden"
+        className="fixed bottom-4 right-4 z-40 rounded-lg bg-primary p-3 text-white lg:hidden"
+        aria-label="Toggle sidebar"
       >
         ☰
       </button>
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 h-screen w-64 border-r border-border bg-card transition-transform ${
+        className={`fixed left-0 top-0 h-screen w-64 border-r border-border bg-sidebar text-sidebar-foreground transition-transform ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0`}
       >

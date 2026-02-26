@@ -1,7 +1,7 @@
 {
   "HomePage": {
     "title": "Welcome to Islamic AI",
-    "subtitle": "Explore the Quran and Hadith with AI-powered insights",
+    "subtitle": "Explore AI-powered insights",
     "getStarted": "Get Started"
   },
   "Navigation": {
@@ -23,8 +23,6 @@
     "forgotPassword": "Forgot password?"
   },
   "Search": {
-    "quran": "Quran Search",
-    "hadith": "Hadith Search",
     "placeholder": "Search...",
     "results": "Results"
   },

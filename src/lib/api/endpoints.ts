@@ -23,15 +23,6 @@ export const API_ENDPOINTS = {
   CHAT_SEND_MESSAGE: `/api/chat`,
   CHAT_STREAM: `/api/chat`,
 
-  // Quran endpoints - query is non-streaming, stream uses proxy
-  QURAN_QUERY: `${API_VERSION_PREFIX}/research/quran`,
-  QURAN_QUERY_STREAM: `/api/research/quran`,
-  QURAN_SEARCH: `${API_VERSION_PREFIX}/search/quran`,
-
-  // Hadith endpoints - query is non-streaming, stream uses proxy
-  HADITH_QUERY: `${API_VERSION_PREFIX}/research/hadith`,
-  HADITH_QUERY_STREAM: `/api/research/hadith`,
-  HADITH_SEARCH: `${API_VERSION_PREFIX}/search/hadith`,
 
   // Configuration endpoints
   MODES_LIST: `${API_VERSION_PREFIX}/modes`,
@@ -45,8 +36,6 @@ export const API_ENDPOINTS = {
   CONVERSATION_DETAIL: `${API_VERSION_PREFIX}/history/conversations/:conversationId`,
   CONVERSATION_MESSAGES: `${API_VERSION_PREFIX}/history/conversations/:conversationId/messages`,
   CONVERSATION_TITLE: `${API_VERSION_PREFIX}/history/conversations/:conversationId/title`,
-  QURAN_SEARCH_HISTORY: `${API_VERSION_PREFIX}/history/conversations/quran-search`,
-  HADITH_SEARCH_HISTORY: `${API_VERSION_PREFIX}/history/conversations/hadith-search`,
 
   // User endpoints
   USER_PROFILE: `${API_VERSION_PREFIX}/user/profile`,

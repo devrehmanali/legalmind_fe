@@ -1,11 +1,13 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import apiClient from "@/lib/api/client";
+import { useStreamingStore, type Citation } from "@/store/useStreamingStore";
 
-interface ChatMessage {
+export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: number;
+  citations?: Citation[];
 }
 
 interface UseStreamingChatReturn {
@@ -14,15 +16,36 @@ interface UseStreamingChatReturn {
   error: string | null;
   sendMessage: (content: string) => Promise<void>;
   clearMessages: () => void;
+  stopGenerating: () => void;
+  citations: Citation[];
 }
 
 export function useStreamingChat(): UseStreamingChatReturn {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const {
+    isStreaming,
+    activeMessageId,
+    startStreaming,
+    stopStreaming,
+    setAbortController,
+    setError: setStoreError,
+    citations,
+    addCitation,
+    clearCitations,
+  } = useStreamingStore();
 
   const sendMessage = useCallback(
     async (content: string) => {
+      if (isStreaming) return;
+
+      // Create new abort controller for this request
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+      setAbortController(controller);
+
       // Add user message optimistically
       const userMessage: ChatMessage = {
         id: `user-${Date.now()}`,
@@ -32,63 +55,120 @@ export function useStreamingChat(): UseStreamingChatReturn {
       };
 
       setMessages((prev) => [...prev, userMessage]);
-      setIsLoading(true);
+      clearCitations();
       setError(null);
+      setStoreError(null);
+
+      const assistantMessageId = `assistant-${Date.now()}`;
+      const assistantMessage: ChatMessage = {
+        id: assistantMessageId,
+        role: "assistant",
+        content: "",
+        timestamp: Date.now(),
+        citations: [],
+      };
+
+      setMessages((prev) => [...prev, assistantMessage]);
+      startStreaming(assistantMessageId);
 
       try {
         let assistantContent = "";
-        const assistantMessage: ChatMessage = {
-          id: `assistant-${Date.now()}`,
-          role: "assistant",
-          content: "",
-          timestamp: Date.now(),
-        };
 
-        // Stream the response
-        await apiClient.stream(
-          "/api/chat/stream",
-          (chunk) => {
-            assistantContent += chunk;
-            setMessages((prev) => {
-              const updated = [...prev];
-              const lastMessage = updated[updated.length - 1];
-              if (lastMessage && lastMessage.id === assistantMessage.id) {
-                lastMessage.content = assistantContent;
-              } else {
-                updated.push({
-                  ...assistantMessage,
-                  content: assistantContent,
-                });
-              }
-              return updated;
-            });
-          },
+        await apiClient.streamWithEvents(
+          "/api/chat",
           {
-            method: "POST",
-            body: JSON.stringify({ message: content }),
-          }
+            onToken: (token: string) => {
+              assistantContent += token;
+              setMessages((prev) => {
+                const updated = [...prev];
+                const messageIndex = updated.findIndex(
+                  (m) => m.id === assistantMessageId
+                );
+                if (messageIndex !== -1) {
+                  updated[messageIndex] = {
+                    ...updated[messageIndex],
+                    content: assistantContent,
+                    citations: [...citations],
+                  };
+                }
+                return updated;
+              });
+            },
+            onCitation: (citation: Citation) => {
+              addCitation(citation);
+              setMessages((prev) => {
+                const updated = [...prev];
+                const messageIndex = updated.findIndex(
+                  (m) => m.id === assistantMessageId
+                );
+                if (messageIndex !== -1) {
+                  updated[messageIndex] = {
+                    ...updated[messageIndex],
+                    citations: [...citations, citation],
+                  };
+                }
+                return updated;
+              });
+            },
+            onDone: () => {
+              stopStreaming();
+            },
+            onError: (err: Error) => {
+              const errorMessage = err.message || "Streaming error";
+              setError(errorMessage);
+              setStoreError(errorMessage);
+              stopStreaming();
+            },
+          },
+          controller.signal
         );
       } catch (err) {
         const errorMessage =
           err instanceof Error ? err.message : "Failed to send message";
         setError(errorMessage);
+        setStoreError(errorMessage);
+        stopStreaming();
       } finally {
-        setIsLoading(false);
+        abortControllerRef.current = null;
+        setAbortController(null);
       }
     },
-    []
+    [
+      isStreaming,
+      citations,
+      startStreaming,
+      stopStreaming,
+      setAbortController,
+      setStoreError,
+      addCitation,
+      clearCitations,
+    ]
   );
 
   const clearMessages = useCallback(() => {
     setMessages([]);
     setError(null);
-  }, []);
+    setStoreError(null);
+    clearCitations();
+  }, [setStoreError, clearCitations]);
+
+  const stopGenerating = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    stopStreaming();
+    setAbortController(null);
+  }, [stopStreaming, setAbortController]);
 
   return {
     messages,
-    isLoading,
+    isLoading: isStreaming,
     error,
     sendMessage,
     clearMessages,
+    stopGenerating,
+    citations,
   };
 }
+

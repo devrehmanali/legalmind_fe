@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import ChatMessage from './chat-message';
 import ChatInput from './chat-input';
@@ -21,17 +21,41 @@ interface ChatAreaProps {
     onSendMessage: (message: string) => Promise<void>;
   deepThinkingMode: boolean;
   selectedMode: string;
+  onStop?: () => void;
 }
 
-export default function ChatArea({ messages, isLoading, onSendMessage, deepThinkingMode, selectedMode }: ChatAreaProps) {
+export default function ChatArea({ messages, isLoading, onSendMessage, deepThinkingMode, selectedMode, onStop }: ChatAreaProps) {
   const router = useRouter();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Improved scroll-to-bottom with proper timing
+  const scrollToBottom = useCallback((): void => {
+    // Clear any pending scroll operations
+    if (scrollTimeoutRef.current !== null) {
+      clearTimeout(scrollTimeoutRef.current);
+    }
+
+    // Use requestAnimationFrame for smooth scrolling
+    scrollTimeoutRef.current = setTimeout(() => {
+      if (scrollRef.current) {
+        scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+      }
+    }, 0);
+  }, []);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
+    scrollToBottom();
+  }, [messages, isLoading, scrollToBottom]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (scrollTimeoutRef.current !== null) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const isEmpty = messages.length === 0;
 
@@ -48,28 +72,21 @@ export default function ChatArea({ messages, isLoading, onSendMessage, deepThink
               <p>Welcome to Islamic AI - Your companion for learning about Islam</p>
 
               <div className="suggested-questions">
-                <h3>Explore Islamic Knowledge:</h3>
+                <h3>Get Started with Chat:</h3>
                 <div className="question-cards">
-                  <button
-                    className="question-card"
-                                      onClick={() => router.push('/quran')}
-                  >
-                    <span className="question-icon">📖</span>
-                    <span>Quran & Tafsir</span>
-                  </button>
-                  <button
-                    className="question-card"
-                                      onClick={() => router.push('/hadith')}
-                  >
-                    <span className="question-icon">📚</span>
-                    <span>Hadith Search</span>
-                  </button>
                   <button
                     className="question-card"
                     onClick={() => onSendMessage('How can I improve my daily prayers?')}
                   >
                     <span className="question-icon">💡</span>
                     <span>Islamic Learning</span>
+                  </button>
+                  <button
+                    className="question-card"
+                    onClick={() => onSendMessage('What is the significance of daily charity?')}
+                  >
+                    <span className="question-icon">🌙</span>
+                    <span>General Guidance</span>
                   </button>
                 </div>
               </div>
@@ -112,7 +129,7 @@ export default function ChatArea({ messages, isLoading, onSendMessage, deepThink
         )}
       </div>
 
-      <ChatInput onSend={onSendMessage} isLoading={isLoading} />
+      <ChatInput onSend={onSendMessage} isLoading={isLoading} onStop={onStop} />
     </div>
   );
 }

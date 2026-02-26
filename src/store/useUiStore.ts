@@ -2,17 +2,21 @@ import { create } from "zustand";
 
 interface UiState {
   sidebarOpen: boolean;
+  chatSidebarOpen: boolean;
   theme: "light" | "dark";
   locale: "en" | "ar";
 
   // Actions
   toggleSidebar: () => void;
+  toggleChatSidebar: () => void;
+  setChatSidebarOpen: (open: boolean) => void;
   setTheme: (theme: "light" | "dark") => void;
   setLocale: (locale: "en" | "ar") => void;
 }
 
 export const useUiStore = create<UiState>((set) => ({
   sidebarOpen: true,
+  chatSidebarOpen: true,
   theme: "light",
   locale: "en",
 
@@ -20,6 +24,12 @@ export const useUiStore = create<UiState>((set) => ({
     set((state) => ({
       sidebarOpen: !state.sidebarOpen,
     })),
+  toggleChatSidebar: () =>
+    set((state) => ({
+      chatSidebarOpen: !state.chatSidebarOpen,
+    })),
+  setChatSidebarOpen: (open: boolean) =>
+    set({ chatSidebarOpen: open }),
 
   setTheme: (theme) => set({ theme }),
 

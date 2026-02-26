@@ -99,46 +99,6 @@ export interface ChatResponse {
   metadata?: Record<string, unknown>; // backward compat
 }
 
-// Quran types
-export interface QuranQuery {
-  query: string;
-  surah?: number | null;
-  ayah?: number | null;
-  scholars?: string[] | null;
-}
-
-export interface QuranSearchResult {
-  result: string;
-  query: string;
-  surah?: number;
-  ayah?: number;
-  text?: string;
-  translation?: string;
-}
-
-export interface QuranQueryResponse {
-  result: string; // The actual markdown content from the API
-  query: string;
-}
-
-// Hadith types
-export interface HadithQuery {
-  query: string;
-  narrator?: string | null;
-  topic?: string | null;
-}
-
-export interface HadithSearchResult {
-  id: string;
-  hadith: string;
-  narrator: string;
-  collection: string;
-}
-
-export interface HadithQueryResponse {
-  result: string; // The actual markdown content from the API
-  query: string;
-}
 
 // Configuration types
 export interface Mode {
@@ -329,103 +289,9 @@ export const chatService = {
   },
 };
 
-/**
- * Quran Service
- */
-export const quranService = {
-  /**
-   * Query Quran with tafsir
-   */
-  async query(params: QuranQuery): Promise<QuranQueryResponse> {
-    try {
-      const { data } = await callApi<QuranQueryResponse>(API_ENDPOINTS.QURAN_QUERY, { method: 'POST', body: JSON.stringify(params) });
-      return data;
-    } catch (error) {
-      const { message, status } = handleApiError(error);
-      throw new ApiException(message, status, "QURAN_QUERY_FAILED");
-    }
-  },
 
-  /**
-   * Stream Quran query response
-   */
-  async streamQuery(
-    params: QuranQuery,
-    onChunk: (chunk: string) => void
-  ): Promise<void> {
-    try {
-      await apiClient.stream(API_ENDPOINTS.QURAN_QUERY_STREAM, onChunk, {
-        method: "POST",
-        body: JSON.stringify(params),
-      });
-    } catch (error) {
-      const { message, status } = handleApiError(error);
-      throw new ApiException(message, status, "QURAN_QUERY_STREAM_FAILED");
-    }
-  },
 
-  /**
-   * Search Quran
-   */
-  async search(query: string): Promise<QuranQueryResponse> {
-    try {
-      const { data } = await callApi<QuranQueryResponse>(API_ENDPOINTS.QURAN_SEARCH, { method: 'POST', body: JSON.stringify({ query }) });
-      return data;
-    } catch (error) {
-      const { message, status } = handleApiError(error);
-      throw new ApiException(message, status, "QURAN_SEARCH_FAILED");
-    }
-  },
-};
 
-/**
- * Hadith Service
- */
-export const hadithService = {
-  /**
-   * Query hadith
-   */
-  async query(params: HadithQuery): Promise<HadithQueryResponse> {
-    try {
-      const { data } = await callApi<HadithQueryResponse>(API_ENDPOINTS.HADITH_QUERY, { method: 'POST', body: JSON.stringify(params) });
-      return data;
-    } catch (error) {
-      const { message, status } = handleApiError(error);
-      throw new ApiException(message, status, "HADITH_QUERY_FAILED");
-    }
-  },
-
-  /**
-   * Stream hadith query response
-   */
-  async streamQuery(
-    params: HadithQuery,
-    onChunk: (chunk: string) => void
-  ): Promise<void> {
-    try {
-      await apiClient.stream(API_ENDPOINTS.HADITH_QUERY_STREAM, onChunk, {
-        method: "POST",
-        body: JSON.stringify(params),
-      });
-    } catch (error) {
-      const { message, status } = handleApiError(error);
-      throw new ApiException(message, status, "HADITH_QUERY_STREAM_FAILED");
-    }
-  },
-
-  /**
-   * Search hadith
-   */
-  async search(query: string): Promise<HadithQueryResponse> {
-    try {
-      const { data } = await callApi<HadithQueryResponse>(API_ENDPOINTS.HADITH_SEARCH, { method: 'POST', body: JSON.stringify({ query }) });
-      return data;
-    } catch (error) {
-      const { message, status } = handleApiError(error);
-      throw new ApiException(message, status, "HADITH_SEARCH_FAILED");
-    }
-  },
-};
 
 /**
  * Configuration Service
@@ -593,73 +459,7 @@ export const conversationService = {
     }
   },
 
-  /**
-   * Get Quran search history
-   */
-  async getQuranSearchHistory(): Promise<Conversation[]> {
-    try {
-      const { data } = await callApi<Conversation[]>(API_ENDPOINTS.QURAN_SEARCH_HISTORY);
-      return data;
-    } catch (error) {
-      const { message, status } = handleApiError(error);
-      throw new ApiException(message, status, "GET_QURAN_SEARCH_HISTORY_FAILED");
-    }
-  },
 
-  /**
-   * Save Quran search to history
-   */
-  async saveQuranSearch(
-    query: string,
-    result: string,
-    surah?: number | null,
-    ayah?: number | null
-  ): Promise<void> {
-    try {
-      await callApi(API_ENDPOINTS.QURAN_SEARCH_HISTORY, { method: 'POST', body: JSON.stringify({ query, result, surah, ayah }) });
-    } catch (error) {
-      const { message, status } = handleApiError(error);
-      throw new ApiException(
-        message,
-        status,
-        "SAVE_QURAN_SEARCH_FAILED"
-      );
-    }
-  },
-
-  /**
-   * Get Hadith search history
-   */
-  async getHadithSearchHistory(): Promise<Conversation[]> {
-    try {
-      const { data } = await callApi<Conversation[]>(API_ENDPOINTS.HADITH_SEARCH_HISTORY);
-      return data;
-    } catch (error) {
-      const { message, status } = handleApiError(error);
-      throw new ApiException(message, status, "GET_HADITH_SEARCH_HISTORY_FAILED");
-    }
-  },
-
-  /**
-   * Save Hadith search to history
-   */
-  async saveHadithSearch(
-    query: string,
-    result: string,
-    narrator?: string | null,
-    topic?: string | null
-  ): Promise<void> {
-    try {
-      await callApi(API_ENDPOINTS.HADITH_SEARCH_HISTORY, { method: 'POST', body: JSON.stringify({ query, result, narrator, topic }) });
-    } catch (error) {
-      const { message, status } = handleApiError(error);
-      throw new ApiException(
-        message,
-        status,
-        "SAVE_HADITH_SEARCH_FAILED"
-      );
-    }
-  },
 };
 
 /**
@@ -692,49 +492,6 @@ export const apiService = {
 
   streamMessage: chatService.streamMessage,
 
-  // Quran service
-  queryQuran: (
-    query: string,
-    surah: number | null = null,
-    ayah: number | null = null,
-    scholars: string[] | null = null
-  ) => {
-    return quranService.query({ query, surah, ayah, scholars });
-  },
-
-  streamQueryQuran: (
-    query: string,
-    surah: number | null = null,
-    ayah: number | null = null,
-    scholars: string[] | null = null,
-    onChunk?: (chunk: string) => void
-  ) => {
-    if (!onChunk) {
-      throw new Error("onChunk callback is required for streaming");
-    }
-    return quranService.streamQuery({ query, surah, ayah, scholars }, onChunk);
-  },
-
-  // Hadith service
-  queryHadith: (
-    query: string,
-    narrator: string | null = null,
-    topic: string | null = null
-  ) => {
-    return hadithService.query({ query, narrator, topic });
-  },
-
-  streamQueryHadith: (
-    query: string,
-    narrator: string | null = null,
-    topic: string | null = null,
-    onChunk?: (chunk: string) => void
-  ) => {
-    if (!onChunk) {
-      throw new Error("onChunk callback is required for streaming");
-    }
-    return hadithService.streamQuery({ query, narrator, topic }, onChunk);
-  },
 
   // Config service
   getModes: configService.getModes,
@@ -755,10 +512,7 @@ export const apiService = {
   },
   deleteConversation: conversationService.deleteConversation,
   updateConversationTitle: conversationService.updateTitle,
-  getQuranSearchHistory: conversationService.getQuranSearchHistory,
-  saveQuranSearch: conversationService.saveQuranSearch,
-  getHadithSearchHistory: conversationService.getHadithSearchHistory,
-  saveHadithSearch: conversationService.saveHadithSearch,
+
 };
 
 export default apiService;

@@ -10,6 +10,7 @@ import { createStreamProcessor } from '@/lib/utils';
 import Sidebar from '@/components/shared/sidebar';
 import ChatArea from '@/components/chat/chat-area';
 import './chat.css';
+import { useUiStore } from '@/store/useUiStore';
 
 interface ChatMessage {
   id: string;
@@ -24,7 +25,8 @@ export default function ChatPage() {
   const { logout } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { chatSidebarOpen, toggleChatSidebar } = useUiStore();
+  const [citationOpen, setCitationOpen] = useState(false);
   const [deepThinkingMode, setDeepThinkingMode] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -235,14 +237,14 @@ export default function ChatPage() {
 
   const handleSelectConversation = (id: string): void => {
     setConversationId(id);
-    setSidebarOpen(false);
+    useUiStore.getState().setChatSidebarOpen(false);
     // Load conversation messages would happen via useConversationDetail hook in ChatSidebar
   };
 
   const handleNewConversation = (): void => {
     setMessages([]);
     setConversationId(null);
-    setSidebarOpen(false);
+    useUiStore.getState().setChatSidebarOpen(false);
   };
 
   const deleteConversationMutation = useDeleteConversation();
@@ -269,14 +271,14 @@ export default function ChatPage() {
 
   return (
     <div className="chat-container">
-      {sidebarOpen && (
+      {chatSidebarOpen && (
         <div
           className="sidebar-overlay"
-          onClick={() => setSidebarOpen(false)}
+          onClick={() => useUiStore.getState().setChatSidebarOpen(false)}
         />
       )}
 
-      <div className={`chat-sidebar ${sidebarOpen ? 'open' : ''}`}>
+      <div className={`chat-sidebar ${chatSidebarOpen ? 'open' : ''}`}>
         <Sidebar
           conversations={conversations || []}
           isLoading={false}
@@ -298,7 +300,8 @@ export default function ChatPage() {
           <div className="header-left">
             <button
               className="menu-btn"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
+              onClick={toggleChatSidebar}
+              aria-label="Toggle conversations sidebar"
             >
               ☰
             </button>
@@ -310,14 +313,22 @@ export default function ChatPage() {
             </span>
           </div>
 
-          <button
-            className={`deep-thinking-toggle ${deepThinkingMode ? 'active' : ''}`}
-            onClick={() => setDeepThinkingMode(!deepThinkingMode)}
-            title={deepThinkingMode ? 'Deep Research Mode: ON (1-3 min responses)' : 'Simple Mode: ON (30-60 sec responses)'}
-          >
-            <span>{deepThinkingMode ? '🔬 Deep Research' : '⚡ Simple Mode'}</span>
-            <div className="toggle-switch"></div>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              className={`deep-thinking-toggle ${deepThinkingMode ? 'active' : ''}`}
+              onClick={() => setDeepThinkingMode(!deepThinkingMode)}
+              title={deepThinkingMode ? 'Deep Research Mode: ON (1-3 min responses)' : 'Simple Mode: ON (30-60 sec responses)'}
+            >
+              <span>{deepThinkingMode ? '🔬 Deep Research' : '⚡ Simple Mode'}</span>
+              <div className="toggle-switch"></div>
+            </button>
+            <button
+              className="px-2 py-1 rounded bg-muted text-muted-foreground text-sm hover:bg-muted/90"
+              onClick={() => setCitationOpen(!citationOpen)}
+            >
+              {citationOpen ? 'Hide Sources' : 'Show Sources'}
+            </button>
+          </div>
         </div>
 
         {apiStatus === 'offline' && (
@@ -332,7 +343,13 @@ export default function ChatPage() {
           onSendMessage={handleSendMessage}
           deepThinkingMode={deepThinkingMode}
           selectedMode={deepThinkingMode ? 'deep' : 'simple'}
+          onStop={() => setIsStreaming(false)}
         />
+      </div> {/* close chat-left container */}
+
+      {/* citation panel placeholder */}
+      <div className={`citation-panel ${citationOpen ? 'flex' : 'hidden'} lg:flex w-1/3 flex-col border-l border-border bg-card`}>
+        <div className="p-4 text-sm text-muted">Citation panel will appear here</div>
       </div>
 
       {showLogoutConfirm && (

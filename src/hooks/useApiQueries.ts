@@ -16,10 +16,6 @@ import {
   type Mode,
   type Scholar,
   type HealthStatus,
-  type QuranQuery,
-  type QuranQueryResponse,
-  type HadithQuery,
-  type HadithQueryResponse,
 } from '@/lib/api';
 
 /**
@@ -125,110 +121,6 @@ export function useUpdateConversationTitle(): UseMutationResult<Conversation, Er
     mutationFn: async ({ conversationId, title }) => {
       return apiService.updateConversationTitle(conversationId, title);
     },
-  });
-}
-
-// ============================================================================
-// Quran Queries/Mutations
-// ============================================================================
-
-/**
- * Query Quran - query
- */
-export function useQuranQuery(query: QuranQuery, enabled: boolean = true): UseQueryResult<QuranQueryResponse, Error> {
-  return useQuery({
-    queryKey: ['quran', query],
-    queryFn: () => apiService.queryQuran(query.query, query.surah ?? null, query.ayah ?? null, query.scholars ?? null),
-    enabled,
-    staleTime: 1000 * 60 * 10, // 10 minutes
-  });
-}
-
-/**
- * Stream Quran query - mutation (for streaming responses)
- */
-export function useStreamQuranQuery(): UseMutationResult<void, Error, { query: string; surah?: number | null; ayah?: number | null; scholars?: string[] | null; onChunk: (chunk: string) => void }, unknown> {
-  return useMutation({
-    mutationFn: async ({ query, surah, ayah, scholars, onChunk }) => {
-      return apiService.streamQueryQuran(query, surah ?? null, ayah ?? null, scholars ?? null, onChunk);
-    },
-  });
-}
-
-/**
- * Save Quran search - mutation
- */
-export function useSaveQuranSearch(): UseMutationResult<void, Error, { query: string; result: string; surah?: number | null; ayah?: number | null }, unknown> {
-  return useMutation({
-    mutationFn: async ({ query, result, surah, ayah }) => {
-      return apiService.saveQuranSearch(query, result, surah, ayah);
-    },
-  });
-}
-
-// ============================================================================
-// Hadith Queries/Mutations
-// ============================================================================
-
-/**
- * Query Hadith - query
- */
-export function useHadithQuery(query: HadithQuery, enabled: boolean = true): UseQueryResult<HadithQueryResponse, Error> {
-  return useQuery({
-    queryKey: ['hadith', query],
-    queryFn: () => apiService.queryHadith(query.query, query.narrator ?? null, query.topic ?? null),
-    enabled,
-    staleTime: 1000 * 60 * 10, // 10 minutes
-  });
-}
-
-/**
- * Stream Hadith query - mutation (for streaming responses)
- */
-export function useStreamHadithQuery(): UseMutationResult<void, Error, { query: string; narrator?: string | null; topic?: string | null; onChunk: (chunk: string) => void }, unknown> {
-  return useMutation({
-    mutationFn: async ({ query, narrator, topic, onChunk }) => {
-      return apiService.streamQueryHadith(query, narrator ?? null, topic ?? null, onChunk);
-    },
-  });
-}
-
-/**
- * Save Hadith search - mutation
- */
-export function useSaveHadithSearch(): UseMutationResult<void, Error, { query: string; result: string; narrator?: string | null; topic?: string | null }, unknown> {
-  return useMutation({
-    mutationFn: async ({ query, result, narrator, topic }) => {
-      return apiService.saveHadithSearch(query, result, narrator, topic);
-    },
-  });
-}
-
-/**
- * Get Quran search history - query
- */
-export function useQuranSearchHistory(): UseQueryResult<Conversation[], Error> {
-  return useQuery({
-    queryKey: ['quran-search-history'],
-    queryFn: async () => {
-      const res = await apiService.getQuranSearchHistory();
-      return Array.isArray(res) ? res : (res && (res as any).data) || [];
-    },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-  });
-}
-
-/**
- * Get Hadith search history - query
- */
-export function useHadithSearchHistory(): UseQueryResult<Conversation[], Error> {
-  return useQuery({
-    queryKey: ['hadith-search-history'],
-    queryFn: async () => {
-      const res = await apiService.getHadithSearchHistory();
-      return Array.isArray(res) ? res : (res && (res as any).data) || [];
-    },
-    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 }
 

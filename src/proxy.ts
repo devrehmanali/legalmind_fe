@@ -5,7 +5,7 @@ import createMiddleware from 'next-intl/middleware';
  * 
  * Auth protection is handled by route group layouts:
  * - (public) layout: For public routes like /auth
- * - (private) layout: For protected routes like /chat, /quran, /hadith
+ * - (private) layout: For protected routes like /chat
  * 
  * This middleware only:
  * 1. Detects locale from URL, cookies, or Accept-Language header

@@ -13,7 +13,7 @@ interface LayoutProps {
 }
 
 export const metadata: Metadata = {
-  title: "Islamic AI - Explore Quran & Hadith",
+  title: "Islamic AI - Chat",
   description: "AI-powered Islamic learning platform with RTL support",
   icons: {
     icon: "/favicon.ico",

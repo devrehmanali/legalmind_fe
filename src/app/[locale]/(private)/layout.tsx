@@ -1,5 +1,7 @@
 import { ReactNode } from 'react';
 import { verifyServerSession } from '@/lib/server-auth';
+import { Sidebar } from '@/components/layout/sidebar';
+import { Header } from '@/components/layout/header';
 
 interface PrivateLayoutProps {
   children: ReactNode;
@@ -40,5 +42,19 @@ export default async function PrivateLayout({ children }: PrivateLayoutProps) {
   }
 
   // Account is fine - render children (client wrapper will perform client-side auth checks)
-  return <>{children}</>;
+  return (
+    <html>
+      <body className="antialiased">
+        <div className="flex h-screen">
+          {/* global sidebar/navigation */}
+          <Sidebar />
+          <div className="flex-1 flex flex-col overflow-hidden">
+            <Header />
+            {/* page content below header */}
+            <main className="flex-1 overflow-auto">{children}</main>
+          </div>
+        </div>
+      </body>
+    </html>
+  );
 }

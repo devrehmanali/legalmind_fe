@@ -50,102 +50,94 @@
 :root {
   --radius: 0.625rem;
   
-  /* Light Mode - Islamic Emerald & Gold Theme */
-  --background: #f7f3f0;           /* Cream */
-  --foreground: #1a3d3a;           /* Dark emerald */
-  --card: #f2ede8;                 /* Light cream */
-  --card-foreground: #1a3d3a;      /* Dark emerald */
-  --popover: #f2ede8;              /* Light cream */
-  --popover-foreground: #1a3d3a;   /* Dark emerald */
+  /* Dark Mode - Premium Legal SaaS Theme (LegalMind) */
+  --background: #0f172a;           /* Slate-950 */
+  --foreground: #f1f5f9;           /* Slate-100 */
+  --card: #1e293b;                 /* Slate-800 */
+  --card-foreground: #f1f5f9;      /* Slate-100 */
+  --popover: #1e293b;              /* Slate-800 */
+  --popover-foreground: #f1f5f9;   /* Slate-100 */
   
-  --primary: #2d6e67;              /* Emerald green */
-  --primary-foreground: #f7f3f0;   /* Cream */
+  --primary: #4f46e5;              /* Indigo-600 */
+  --primary-foreground: #f1f5f9;   /* Slate-100 */
   
-  --secondary: #e8e4df;            /* Muted cream */
-  --secondary-foreground: #2d6e67; /* Emerald */
+  --secondary: #334155;            /* Slate-700 */
+  --secondary-foreground: #f1f5f9; /* Slate-100 */
   
-  --muted: #e8e4df;                /* Muted cream */
-  --muted-foreground: #8b9a98;     /* Muted emerald */
+  --muted: #475569;                /* Slate-600 */
+  --muted-foreground: #94a3b8;     /* Slate-400 */
   
-  --accent: #d4a556;               /* Gold */
-  --accent-foreground: #1a3d3a;    /* Dark emerald */
+  --accent: #6366f1;               /* Indigo-500 */
+  --accent-foreground: #f1f5f9;    /* Slate-100 */
   
-  --destructive: #dc2626;          /* Red */
+  --destructive: #dc2626;          /* Red-600 */
   --destructive-foreground: #ffffff; /* White */
   
-  --border: #e0d5ce;               /* Soft border */
-  --input: #ede6df;                /* Input background */
-  --ring: #2d6e67;                 /* Emerald focus ring */
+  --border: #334155;               /* Slate-700 */
+  --input: #1e293b;                /* Slate-800 */
+  --ring: #4f46e5;                 /* Indigo-600 focus ring */
   
   /* Chart colors */
-  --chart-1: #d4a556;              /* Gold */
-  --chart-2: #2d6e67;              /* Emerald */
-  --chart-3: #dc2626;              /* Red */
-  --chart-4: #e8e4df;              /* Muted cream */
-  --chart-5: #8b9a98;              /* Muted emerald */
+  --chart-1: #6366f1;              /* Indigo-500 */
+  --chart-2: #16a34a;              /* Emerald-600 */
+  --chart-3: #dc2626;              /* Red-600 */
+  --chart-4: #f59e0b;              /* Amber-500 */
+  --chart-5: #8b5cf6;              /* Violet-500 */
   
-  /* Sidebar - Dark emerald background */
-  --sidebar: #1a3d3a;              /* Dark emerald */
-  --sidebar-foreground: #f7f3f0;   /* Cream text */
-  --sidebar-primary: #d4a556;      /* Gold accent */
-  --sidebar-primary-foreground: #1a3d3a; /* Dark emerald */
-  --sidebar-accent: #2d6e67;       /* Medium emerald */
-  --sidebar-accent-foreground: #f7f3f0; /* Cream */
-  --sidebar-border: #2d5a54;       /* Dark emerald border */
-  --sidebar-ring: #d4a556;         /* Gold focus ring */
+  /* Sidebar - Legal workspace */
+  --sidebar: #0f172a;              /* Slate-950 */
+  --sidebar-foreground: #f1f5f9;   /* Slate-100 */
+  --sidebar-primary: #6366f1;      /* Indigo-500 */
+  --sidebar-primary-foreground: #ffffff; /* White */
+  --sidebar-accent: #334155;       /* Slate-700 */
+  --sidebar-accent-foreground: #f1f5f9; /* Slate-100 */
+  --sidebar-border: #1e293b;       /* Slate-800 */
+  --sidebar-ring: #6366f1;         /* Indigo-500 focus ring */
 }
 
-.dark {
-  /* Dark Mode */
-  --background: #0f1f1e;           /* Very dark emerald */
-  --foreground: #f7f3f0;           /* Cream text */
-  --card: #1a3d3a;                 /* Dark emerald */
-  --card-foreground: #f7f3f0;      /* Cream text */
-  --popover: #1a3d3a;              /* Dark emerald */
-  --popover-foreground: #f7f3f0;   /* Cream text */
-  
-  --primary: #4a9f95;              /* Light emerald */
-  --primary-foreground: #0f1f1e;   /* Very dark emerald */
-  
-  --secondary: #2d5a54;            /* Medium-dark emerald */
-  --secondary-foreground: #f7f3f0; /* Cream text */
-  
-  --muted: #2d5a54;                /* Medium-dark emerald */
-  --muted-foreground: #a8b8b5;     /* Light muted text */
-  
-  --accent: #e5b76e;               /* Bright gold */
-  --accent-foreground: #0f1f1e;    /* Very dark emerald */
-  
-  --destructive: #ef4444;          /* Bright red */
-  --destructive-foreground: #ffffff; /* White */
-  
-  --border: #2d5a54;               /* Medium-dark emerald border */
-  --input: #1a3d3a;                /* Dark emerald input */
-  --ring: #4a9f95;                 /* Light emerald focus */
-  
-  /* Chart colors */
-  --chart-1: #e5b76e;              /* Bright gold */
-  --chart-2: #4a9f95;              /* Light emerald */
-  --chart-3: #ef4444;              /* Bright red */
-  --chart-4: #2d5a54;              /* Medium-dark emerald */
-  --chart-5: #a8b8b5;              /* Light muted */
-  
-  /* Sidebar - Very dark emerald */
-  --sidebar: #0d161a;              /* Very dark background */
-  --sidebar-foreground: #f7f3f0;   /* Cream text */
-  --sidebar-primary: #e5b76e;      /* Bright gold */
-  --sidebar-primary-foreground: #0f1f1e; /* Very dark emerald */
-  --sidebar-accent: #2d5a54;       /* Medium-dark emerald */
-  --sidebar-accent-foreground: #f7f3f0; /* Cream */
-  --sidebar-border: #1a3d3a;       /* Dark emerald border */
-  --sidebar-ring: #e5b76e;         /* Bright gold focus */
-}
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
   body {
     @apply bg-background text-foreground;
+  }
+  
+  /* Professional focus ring - visible and accessible */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  
+  /* Subtle, professional scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background-color: hsl(var(--background));
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background-color: #475569;
+    border-radius: 0.3125rem;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #64748b;
+  }
+  
+  /* Firefox scrollbar */
+  * {
+    scrollbar-color: hsl(var(--muted)) transparent;
+    scrollbar-width: thin;
   }
 }
