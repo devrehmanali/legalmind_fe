@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { useSendMessage, useHealthCheck, useConversations, useCreateConversation, useAddMessage, useConversationDetail, useDeleteConversation } from '@/hooks/useApiQueries';
@@ -9,6 +9,7 @@ import type { ConversationMessage } from '@/lib/api';
 import { createStreamProcessor } from '@/lib/utils';
 import Sidebar from '@/components/shared/sidebar';
 import ChatArea from '@/components/chat/chat-area';
+import { ChatErrorBoundary } from '@/components/chat/chat-error-boundary';
 import './chat.css';
 import { useUiStore } from '@/store/useUiStore';
 
@@ -203,7 +204,7 @@ export default function ChatPage() {
       console.error('Error sending message:', error);
       const errorMessage: ChatMessage = {
         role: 'assistant',
-        content: `❌ Error: Unable to connect to the Islamic AI backend. Please ensure the server is running.\n\nDetails: ${getErrorMessage(error)}`,
+        content: `❌ Error: Unable to connect to the LegalMind backend. Please ensure the server is running.\n\nDetails: ${getErrorMessage(error)}`,
         id: (Date.now() + 1).toString(),
         timestamp: new Date(),
         isError: true,
@@ -268,6 +269,20 @@ export default function ChatPage() {
     router.push('/auth');
   };
 
+  // Handle Escape key to close logout modal
+  useEffect(() => {
+    const handleEscapeKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && showLogoutConfirm) {
+        setShowLogoutConfirm(false);
+      }
+    };
+
+    if (showLogoutConfirm) {
+      window.addEventListener('keydown', handleEscapeKey);
+      return () => window.removeEventListener('keydown', handleEscapeKey);
+    }
+  }, [showLogoutConfirm]);
+
 
   return (
     <div className="chat-container">
@@ -305,7 +320,7 @@ export default function ChatPage() {
             >
               ☰
             </button>
-            <h1>Islamic AI Chat</h1>
+            <h1>LegalMind Chat</h1>
             <span className={`api-status ${apiStatus}`} title={`API Status: ${apiStatus}`}>
               {apiStatus === 'healthy' && '🟢'}
               {apiStatus === 'offline' && '🔴'}
@@ -337,14 +352,16 @@ export default function ChatPage() {
           </div>
         )}
 
-        <ChatArea
-          messages={messages}
-          isLoading={isStreaming || isConversationLoading}
-          onSendMessage={handleSendMessage}
-          deepThinkingMode={deepThinkingMode}
-          selectedMode={deepThinkingMode ? 'deep' : 'simple'}
-          onStop={() => setIsStreaming(false)}
-        />
+        <ChatErrorBoundary>
+          <ChatArea
+            messages={messages}
+            isLoading={isStreaming || isConversationLoading}
+            onSendMessage={handleSendMessage}
+            deepThinkingMode={deepThinkingMode}
+            selectedMode={deepThinkingMode ? 'deep' : 'simple'}
+            onStop={() => setIsStreaming(false)}
+          />
+        </ChatErrorBoundary>
       </div> {/* close chat-left container */}
 
       {/* citation panel placeholder */}
@@ -353,20 +370,33 @@ export default function ChatPage() {
       </div>
 
       {showLogoutConfirm && (
-        <div className="modal-overlay" onClick={() => setShowLogoutConfirm(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <h3>Confirm Logout</h3>
-            <p>Are you sure you want to logout?</p>
+        <div
+          className="modal-overlay"
+          onClick={() => setShowLogoutConfirm(false)}
+          role="none"
+        >
+          <div
+            className="modal-content"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="logout-modal-title"
+            aria-describedby="logout-modal-desc"
+          >
+            <h3 id="logout-modal-title">Confirm Logout</h3>
+            <p id="logout-modal-desc">Are you sure you want to logout?</p>
             <div className="modal-actions">
               <button
                 className="btn-cancel"
                 onClick={() => setShowLogoutConfirm(false)}
+                aria-label="Cancel logout"
               >
                 Cancel
               </button>
               <button
                 className="btn-confirm"
                 onClick={confirmLogout}
+                aria-label="Confirm logout"
               >
                 Logout
               </button>

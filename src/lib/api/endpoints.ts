@@ -40,6 +40,12 @@ export const API_ENDPOINTS = {
   // User endpoints
   USER_PROFILE: `${API_VERSION_PREFIX}/user/profile`,
   USER_SETTINGS: `${API_VERSION_PREFIX}/user/settings`,
+
+  // Document endpoints
+  DOCUMENTS_LIST: `${API_VERSION_PREFIX}/documents`,
+  DOCUMENT_UPLOAD: `${API_VERSION_PREFIX}/documents/upload`,
+  DOCUMENT_STATUS_STREAM: `/api/documents/:id/status/stream`,
+  DOCUMENT_DELETE: `${API_VERSION_PREFIX}/documents/:id`,
 } as const;
 
 /**

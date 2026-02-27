@@ -62,10 +62,10 @@ export function AppSidebar({ onLogout, onNavigateToChat }: AppSidebarProps) {
       <div className="app-sidebar-header">
         <div className="app-sidebar-logo">
           <div className="logo-circle">
-            <span>ع</span>
+            <span>⚖</span>
           </div>
           <div>
-            <h2>Islamic AI</h2>
+            <h2>LegalMind</h2>
             <p>Your Learning Companion</p>
           </div>
         </div>
@@ -79,7 +79,7 @@ export function AppSidebar({ onLogout, onNavigateToChat }: AppSidebarProps) {
       <div className="app-sidebar-menu">
         <div className="menu-section">
           <h3 className="menu-title">Explore</h3>
-          <p className="menu-description">Deepen your understanding of Islamic knowledge through various resources.</p>
+          <p className="menu-description">Conduct comprehensive legal research and analysis with AI assistance.</p>
         </div>
       </div>
 

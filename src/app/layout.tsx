@@ -8,13 +8,13 @@ import "@/globals.css";
  * Internationalization is handled by [locale] layout
  */
 export const metadata: Metadata = {
-  title: 'Islamic AI - Chat',
-  description: 'AI-powered Islamic learning platform with RTL support',
-  keywords: 'Islamic AI, Learning',
-  authors: [{ name: 'Islamic AI Team' }],
+  title: 'LegalMind - Chat',
+  description: 'AI-powered legal research and analysis platform with RTL support',
+  keywords: 'LegalMind, Legal Research',
+  authors: [{ name: 'LegalMind Team' }],
   openGraph: {
-    title: 'Islamic AI',
-    description: 'AI-powered Islamic learning platform',
+    title: 'LegalMind',
+    description: 'AI-powered legal research and analysis platform',
     type: 'website',
   },
 };

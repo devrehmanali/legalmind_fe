@@ -1,40 +1,40 @@
 {
   "HomePage": {
-    "title": "مرحبا بك في الذكاء الاصطناعي الإسلامي",
-    "subtitle": "استكشف القرآن والحديث برؤى مدعومة بالذكاء الاصطناعي",
-    "getStarted": "ابدأ الآن"
+    "title": "Welcome to LegalMind",
+    "subtitle": "Explore AI-powered legal research",
+    "getStarted": "Get Started"
   },
   "Navigation": {
-    "home": "الرئيسية",
-    "search": "البحث",
-    "chat": "الدردشة",
-    "history": "السجل",
-    "settings": "الإعدادات",
-    "logout": "تسجيل الخروج",
-    "login": "تسجيل الدخول"
+    "home": "Home",
+    "search": "Search",
+    "chat": "Chat",
+    "history": "History",
+    "settings": "Settings",
+    "logout": "Logout",
+    "login": "Login"
   },
   "Auth": {
-    "email": "البريد الإلكتروني",
-    "password": "كلمة المرور",
-    "login": "تسجيل الدخول",
-    "register": "التسجيل",
-    "dontHaveAccount": "ليس لديك حساب؟",
-    "haveAccount": "هل لديك حساب بالفعل؟",
-    "forgotPassword": "هل نسيت كلمة المرور؟"
+    "email": "Email",
+    "password": "Password",
+    "login": "Login",
+    "register": "Register",
+    "dontHaveAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "forgotPassword": "Forgot password?"
   },
   "Search": {
-    "placeholder": "ابحث...",
-    "results": "النتائج"
+    "placeholder": "Search...",
+    "results": "Results"
   },
   "Chat": {
-    "title": "دردشة الذكاء الاصطناعي",
-    "placeholder": "اكتب رسالتك...",
-    "send": "إرسال",
-    "loading": "جاري التحميل..."
+    "title": "LegalMind Chat",
+    "placeholder": "Ask about legal matters...",
+    "send": "Send",
+    "loading": "Loading..."
   },
   "Dashboard": {
-    "title": "لوحة التحكم",
-    "recentSearches": "البحث الأخير",
-    "statistics": "الإحصائيات"
+    "title": "Dashboard",
+    "recentSearches": "Recent Searches",
+    "statistics": "Statistics"
   }
 }

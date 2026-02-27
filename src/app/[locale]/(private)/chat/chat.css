@@ -92,9 +92,9 @@
 }
 
 .api-warning {
-  background: rgba(255, 152, 0, 0.1);
-  border: 1px solid rgba(255, 152, 0, 0.3);
-  color: #333230;
+  background: rgba(255, 152, 0, 0.15);
+  border: 1px solid #ff9800;
+  color: #663300;
   padding: 12px 20px;
   margin: 10px 20px;
   border-radius: 8px;
@@ -116,11 +116,17 @@
   padding: 0.5rem;
   border-radius: 0.5rem;
   transition: all 0.2s;
+  color: hsl(var(--foreground));
 }
 
 .menu-btn:hover {
-  background: rgba(102, 126, 234, 0.1);
+  background: hsl(var(--muted) / 0.3);
   transform: scale(1.05);
+}
+
+.menu-btn:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
 
 .chat-header h1 {
@@ -138,8 +144,8 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: rgba(102, 126, 234, 0.1);
-  border: 1px solid rgba(102, 126, 234, 0.3);
+  background: hsl(var(--muted) / 0.2);
+  border: 2px solid hsl(var(--primary) / 0.5);
   border-radius: 1.5rem;
   cursor: pointer;
   transition: all 0.3s;
@@ -149,9 +155,10 @@
 }
 
 .deep-thinking-toggle:hover {
-  background: rgba(102, 126, 234, 0.2);
+  background: hsl(var(--muted) / 0.3);
+  border-color: hsl(var(--primary) / 0.7);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+  box-shadow: 0 4px 12px hsl(var(--primary) / 0.2);
 }
 
 .deep-thinking-toggle.active {
@@ -175,24 +182,30 @@
 
 .logout-btn {
   padding: 0.5rem 1rem;
-  background: rgba(244, 67, 54, 0.1);
-  border: 1px solid rgba(244, 67, 54, 0.3);
+  background: hsl(var(--destructive) / 0.15);
+  border: 2px solid hsl(var(--destructive) / 0.6);
   border-radius: 0.5rem;
   cursor: pointer;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #f44336;
+  color: hsl(var(--destructive));
   transition: all 0.2s;
 }
 
 .logout-btn:hover {
-  background: rgba(244, 67, 54, 0.2);
+  background: hsl(var(--destructive) / 0.25);
+  border-color: hsl(var(--destructive) / 0.8);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(244, 67, 54, 0.2);
+  box-shadow: 0 4px 12px hsl(var(--destructive) / 0.2);
 }
 
 .logout-btn:active {
   transform: translateY(0);
+}
+
+.logout-btn:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
 
 .toggle-switch::after {
@@ -210,6 +223,11 @@
 
 .deep-thinking-toggle.active .toggle-switch::after {
   transform: translateX(18px);
+}
+
+.deep-thinking-toggle:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
 
 /* Mobile styles */
@@ -323,16 +341,12 @@
 }
 
 .modal-content {
-  background: white;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
   border-radius: 12px;
   padding: 2rem;
   max-width: 400px;
   width: 90%;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-}
-
-.dark .modal-content {
-  background: #1f2937;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
 }
 
@@ -340,22 +354,14 @@
   margin: 0 0 0.75rem 0;
   font-size: 1.25rem;
   font-weight: 600;
-  color: #1f2937;
-}
-
-.dark .modal-content h3 {
-  color: white;
+  color: hsl(var(--foreground));
 }
 
 .modal-content p {
   margin: 0 0 1.5rem 0;
-  color: #6b7280;
+  color: hsl(var(--muted-foreground));
   font-size: 0.9375rem;
   line-height: 1.5;
-}
-
-.dark .modal-content p {
-  color: #9ca3af;
 }
 
 .modal-actions {
@@ -372,31 +378,34 @@
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
+  font-weight: 600;
 }
 
 .btn-cancel {
-  background: #f3f4f6;
-  color: #1f2937;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
 }
 
 .btn-cancel:hover {
-  background: #e5e7eb;
+  background: hsl(var(--muted) / 0.8);
 }
 
-.dark .btn-cancel {
-  background: #374151;
-  color: white;
-}
-
-.dark .btn-cancel:hover {
-  background: #4b5563;
+.btn-cancel:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
 
 .btn-confirm {
-  background: #dc2626;
-  color: white;
+  background: hsl(var(--destructive));
+  color: hsl(var(--destructive-foreground));
 }
 
 .btn-confirm:hover {
-  background: #b91c1c;
+  background: hsl(var(--destructive) / 0.9);
+}
+
+.btn-confirm:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }

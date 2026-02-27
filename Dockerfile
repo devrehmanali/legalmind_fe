@@ -76,12 +76,12 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD curl -f http://localhost:3000/ || exit 1
 
-LABEL org.opencontainers.image.title="Islamic AI Frontend" \
+LABEL org.opencontainers.image.title="LegalMind Frontend" \
       org.opencontainers.image.version="${NEXT_PUBLIC_APP_VERSION:-0.1.0}" \
       org.opencontainers.image.created="${BUILD_TIME:-unknown}" \
       org.opencontainers.image.revision="${VCS_REF:-unknown}" \
-      org.opencontainers.image.description="Islamic AI Frontend - Next.js application" \
-      org.opencontainers.image.source="https://github.com/mzm-moazam/islamic_ai_frontend"
+      org.opencontainers.image.description="LegalMind Frontend - Next.js application" \
+      org.opencontainers.image.source="https://github.com/legalmind/legalmind_frontend"
 
 ENTRYPOINT ["dumb-init", "--"]
 CMD ["node", "server.js"]

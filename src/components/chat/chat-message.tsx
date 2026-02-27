@@ -24,19 +24,19 @@ export default function ChatMessage({ role, content, deepThinking, isError }: Ch
   return (
       <div className={`chat-message ${isUser ? 'user' : 'assistant'} ${deepThinking ? 'deep-thinking' : ''} ${isError ? 'error' : ''}`}>
       <div className="message-avatar">
-              {isUser ? <span>U</span> : <span>ع</span>}
+              {isUser ? <span aria-label="User message">U</span> : <span aria-label="Assistant message">⚖</span>}
       </div>
 
       <div className="message-content">
               <div className="message-header">
                   <span className="message-sender">
-                      {isUser ? 'You' : 'Islamic AI'}
+                      {isUser ? 'You' : 'LegalMind'}
                   </span>
                   {deepThinking && (
-                      <span className="deep-thinking-badge">🧠 Deep Thinking</span>
+                      <span className="deep-thinking-badge" aria-label="Deep thinking mode active">🧠 Deep Thinking</span>
                   )}
                   {isError && (
-                      <span className="error-badge">⚠️ Error</span>
+                      <span className="error-badge" aria-label="Error occurred">⚠️ Error</span>
                   )}
               </div>
 
@@ -51,7 +51,8 @@ export default function ChatMessage({ role, content, deepThinking, isError }: Ch
                       <button
                           onClick={copyToClipboard}
                           className="action-btn"
-                          title="Copy to clipboard"
+                          title="Copy message to clipboard"
+                          aria-label={copied ? 'Message copied to clipboard' : 'Copy message to clipboard'}
                       >
                           {copied ? '✓' : '📋'}
                       </button>

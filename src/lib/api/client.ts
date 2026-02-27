@@ -290,8 +290,17 @@ class ApiClient {
           }
         }
 
-        // Refresh failed or already attempted - throw auth error
+        // Refresh failed or already attempted - dispatch event and throw auth error
         console.error(`[ApiClient] ✗ 401 error, refresh failed or already attempted. Body:`, errorBody);
+        
+        // Dispatch global event so UI can show error toast and redirect to login
+        if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
+          const message = parsedError?.error?.message || parsedError?.message || 'Your session has expired';
+          window.dispatchEvent(new CustomEvent('api:unauthorized', {
+            detail: { status: 401, message, data: parsedError, endpoint: url }
+          }));
+        }
+
         if (parsedError && typeof parsedError === 'object' && Object.prototype.hasOwnProperty.call(parsedError, 'success') && parsedError.success === false) {
           const errObj = parsedError.error || {};
           throw new ApiException(errObj.message || 'Unauthorized', 401, errObj.code || 'UNAUTHORIZED', { details: errObj.details, requestId: parsedError.requestId, raw: parsedError });
@@ -471,6 +480,10 @@ class ApiClient {
    * @param handlers - Callback functions for different event types
    * @param signal - Optional AbortSignal for cancellation
    */
+  /**
+   * Stream with events - supports retry logic for network failures
+   * Respects AbortSignal for user cancellations (won't retry those)
+   */
   async streamWithEvents(
     endpoint: string,
     handlers: {
@@ -479,7 +492,8 @@ class ApiClient {
       onDone?: () => void;
       onError?: (error: Error) => void;
     },
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    attempt: number = 1
   ): Promise<void> {
     const url = `${this.baseUrl}${endpoint}`;
 
@@ -495,6 +509,20 @@ class ApiClient {
 
       if (!response.ok) {
         const error = new Error(`Streaming failed: ${response.status}`);
+        
+        // Retry on 5xx or 408 errors
+        if (
+          (response.status === 408 || (response.status >= 500 && response.status <= 599)) &&
+          attempt < this.retryConfig.maxRetries
+        ) {
+          const delay = this.calculateDelay(attempt - 1);
+          console.warn(
+            `[ApiClient] Streaming failed with ${response.status}, retrying in ${Math.round(delay)}ms (attempt ${attempt}/${this.retryConfig.maxRetries})`
+          );
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          return this.streamWithEvents(endpoint, handlers, signal, attempt + 1);
+        }
+
         handlers.onError?.(error);
         throw error;
       }
@@ -511,6 +539,12 @@ class ApiClient {
 
       try {
         while (true) {
+          // Check if signal was aborted
+          if (signal?.aborted) {
+            reader.releaseLock();
+            return;
+          }
+
           const { done, value } = await reader.read();
           if (done) {
             handlers.onDone?.();
@@ -534,10 +568,22 @@ class ApiClient {
         reader.releaseLock();
       }
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        // Stream was cancelled
+      // User cancelled - don't retry, don't call onError
+      if (signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) {
         return;
       }
+
+      // Network error - attempt retry
+      if (error instanceof TypeError && attempt < this.retryConfig.maxRetries) {
+        const delay = this.calculateDelay(attempt - 1);
+        console.warn(
+          `[ApiClient] Streaming network error, retrying in ${Math.round(delay)}ms (attempt ${attempt}/${this.retryConfig.maxRetries})`
+        );
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        return this.streamWithEvents(endpoint, handlers, signal, attempt + 1);
+      }
+
+      // Max retries exhausted or non-retryable error
       handlers.onError?.(error instanceof Error ? error : new Error(String(error)));
     }
   }

@@ -35,6 +35,15 @@ export default function ChatInput({ onSend, isLoading, onStop }: ChatInputProps)
         onStop?.();
     };
 
+    // Handle Escape key in textarea to clear the message, not stop generation
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSubmit(e as any);
+        }
+        // Note: Escape key in textarea is left to clear message, not preventDefault
+    };
+
   return (
       <div className="chat-input-container">
           <form onSubmit={handleSubmit} className="chat-input-form">
@@ -43,16 +52,13 @@ export default function ChatInput({ onSend, isLoading, onStop }: ChatInputProps)
                       ref={textareaRef}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
-                              e.preventDefault();
-                              handleSubmit(e);
-                          }
-                      }}
-                      placeholder="Ask about Islam or Islamic knowledge..."
+                      onKeyDown={handleKeyDown}
+                      placeholder="Ask about legal matters..."
                       className="message-textarea"
                       rows={1}
                       disabled={isLoading}
+                      aria-label="Message input"
+                      aria-describedby="submit-hint"
                   />
                   {isLoading ? (
                       <button
@@ -60,6 +66,7 @@ export default function ChatInput({ onSend, isLoading, onStop }: ChatInputProps)
                           className="stop-btn"
                           onClick={handleStop}
                           title="Stop generating response"
+                          aria-label="Stop generating response"
                       >
                           ⏹️
                       </button>
@@ -68,10 +75,15 @@ export default function ChatInput({ onSend, isLoading, onStop }: ChatInputProps)
                               type="submit"
                               className="send-btn"
                               disabled={!message.trim() || isLoading}
+                              title="Send message"
+                              aria-label="Send message"
                           >
                               ➤
                           </button>
                   )}
+              </div>
+              <div id="submit-hint" className="sr-only">
+                  Press Enter to send, Shift+Enter for new line
               </div>
           </form>
       </div>

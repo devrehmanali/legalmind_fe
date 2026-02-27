@@ -8,6 +8,7 @@ interface UiState {
 
   // Actions
   toggleSidebar: () => void;
+  closeSidebar: () => void;
   toggleChatSidebar: () => void;
   setChatSidebarOpen: (open: boolean) => void;
   setTheme: (theme: "light" | "dark") => void;
@@ -24,6 +25,8 @@ export const useUiStore = create<UiState>((set) => ({
     set((state) => ({
       sidebarOpen: !state.sidebarOpen,
     })),
+  closeSidebar: () =>
+    set({ sidebarOpen: false }),
   toggleChatSidebar: () =>
     set((state) => ({
       chatSidebarOpen: !state.chatSidebarOpen,

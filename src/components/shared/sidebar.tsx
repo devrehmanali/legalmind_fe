@@ -115,10 +115,10 @@ export default function Sidebar({
       <div className="sidebar-header">
         <div className="sidebar-logo">
           <div className="logo-circle">
-            <span>ع</span>
+            <span>⚖</span>
           </div>
           <div>
-            <h2>Islamic AI</h2>
+            <h2>LegalMind</h2>
             <p>Your Learning Companion</p>
           </div>
         </div>

@@ -135,8 +135,8 @@ export default function AuthPage() {
         <div className="auth-wrapper">
           {/* Header */}
           <div className="auth-header">
-            <h1 className="arabic-title">بسم الله</h1>
-            <p className="subtitle">Islamic AI Assistant</p>
+            <h1 className="title">LegalMind</h1>
+            <p className="subtitle">LegalMind Assistant</p>
           </div>
 
           <div className="auth-card">
@@ -145,7 +145,7 @@ export default function AuthPage() {
               <p className="card-description">
                 {isLoginMode
                   ? 'Sign in to continue your learning journey'
-                  : 'Start your journey of Islamic knowledge'}
+                  : 'Start your legal research with LegalMind'}
               </p>
             </div>
 
@@ -246,8 +246,7 @@ export default function AuthPage() {
 
           </div>
           <div className="auth-footer">
-            <p className="arabic-verse">وقل رب زدني علما</p>
-            <p className="verse-translation">"And say: My Lord! Increase me in knowledge"</p>
+            <p className="verse-translation">Unlock the power of intelligent legal research and analysis</p>
           </div>
         </div>
       </div>
