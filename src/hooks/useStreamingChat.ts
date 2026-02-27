@@ -120,7 +120,16 @@ export function useStreamingChat(): UseStreamingChatReturn {
               stopStreaming();
             },
           },
-          controller.signal
+          controller.signal,
+          1,
+          {
+            body: JSON.stringify({
+              message: content,
+              mode: 'simple',
+              conversationId: null,
+              history: messages,
+            }),
+          }
         );
       } catch (err) {
         const errorMessage =

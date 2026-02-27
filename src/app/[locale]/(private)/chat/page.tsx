@@ -10,6 +10,7 @@ import { createStreamProcessor } from '@/lib/utils';
 import Sidebar from '@/components/shared/sidebar';
 import ChatArea from '@/components/chat/chat-area';
 import { ChatErrorBoundary } from '@/components/chat/chat-error-boundary';
+import { CitationViewer } from '@/components/chat/citation-viewer';
 import './chat.css';
 import { useUiStore } from '@/store/useUiStore';
 
@@ -28,6 +29,8 @@ export default function ChatPage() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const { chatSidebarOpen, toggleChatSidebar } = useUiStore();
   const [citationOpen, setCitationOpen] = useState(false);
+  const [citationUrl, setCitationUrl] = useState<string | null>(null);
+  const [citationPage, setCitationPage] = useState<number>(1);
   const [deepThinkingMode, setDeepThinkingMode] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -284,6 +287,29 @@ export default function ChatPage() {
   }, [showLogoutConfirm]);
 
 
+  const handleCitationClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.tagName === 'A' && target.hasAttribute('href')) {
+      const href = target.getAttribute('href')!;
+      // Expected format: #page=5 or fileUrl#page=5
+      if (href.includes('#page=')) {
+        e.preventDefault();
+        const parts = href.split('#page=');
+        let fileUrl = parts[0] || citationUrl;
+        const page = parseInt(parts[1], 10);
+
+        // Mock document URL if empty
+        if (!fileUrl || fileUrl.startsWith('#')) {
+          fileUrl = 'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf';
+        }
+
+        setCitationUrl(fileUrl);
+        setCitationPage(isNaN(page) ? 1 : page);
+        if (!citationOpen) setCitationOpen(true);
+      }
+    }
+  }, [citationUrl, citationOpen]);
+
   return (
     <div className="chat-container">
       {chatSidebarOpen && (
@@ -310,7 +336,7 @@ export default function ChatPage() {
         />
       </div>
 
-      <div className="chat-main">
+      <div className="chat-main" onClick={handleCitationClick}>
         <div className="chat-header">
           <div className="header-left">
             <button
@@ -362,11 +388,13 @@ export default function ChatPage() {
             onStop={() => setIsStreaming(false)}
           />
         </ChatErrorBoundary>
-      </div> {/* close chat-left container */}
+      </div> {/* close chat-main container */}
 
-      {/* citation panel placeholder */}
+      {/* citation panel */}
       <div className={`citation-panel ${citationOpen ? 'flex' : 'hidden'} lg:flex w-1/3 flex-col border-l border-border bg-card`}>
-        <div className="p-4 text-sm text-muted">Citation panel will appear here</div>
+        {citationOpen && (
+          <CitationViewer citationUrl={citationUrl} page={citationPage} />
+        )}
       </div>
 
       {showLogoutConfirm && (

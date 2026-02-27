@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { List, type RowComponentProps } from 'react-window';
+import { List, type ListImperativeAPI, type RowComponentProps } from 'react-window';
 import ChatMessage from './chat-message';
 import ChatInput from './chat-input';
 import './chat-area.css';
@@ -35,14 +35,10 @@ interface RowProps {
   deepThinkingMode: boolean;
 }
 
-interface ScrollEvent {
-  scrollDirection: 'forward' | 'backward';
-  scrollOffset: number;
-  scrollUpdateWasRequested: boolean;
-}
+// No need for ScrollEvent in v2 as onScroll uses standard React.UIEvent
 
-// React-window List instance type
-type ListInstance = InstanceType<typeof List>;
+
+// React-window List instance type removed, using useListRef directly.
 
 // ============================================================================
 // Constants
@@ -65,7 +61,7 @@ export default function ChatArea({
   onStop,
 }: ChatAreaProps) {
   const router = useRouter();
-  const listRef = useRef<ListInstance>(null);
+  const listRef = useRef<ListImperativeAPI>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const announcementRef = useRef<HTMLDivElement>(null);
@@ -116,22 +112,13 @@ export default function ChatArea({
   // Scroll Handlers
   // ============================================================================
 
-  /**
-   * Handle scroll events from the virtualized list
-   * Determines if user is scrolled to the bottom
-   */
   const handleScroll = useCallback(
-    (props: ScrollEvent): void => {
-      const { scrollDirection, scrollOffset, scrollUpdateWasRequested } = props;
-
-      // Estimate if user is at bottom
-      // In react-window v2, we calculate based on scroll offset and container size
-      const estimatedTotalHeight = (messages.length + (isLoading ? 1 : 0)) * MESSAGE_ITEM_HEIGHT;
-      const isAtBottom = scrollOffset + containerHeight >= estimatedTotalHeight - SCROLL_THRESHOLD;
-
+    (e: React.UIEvent<HTMLDivElement>): void => {
+      const target = e.currentTarget;
+      const isAtBottom = target.scrollHeight - target.scrollTop <= target.clientHeight + SCROLL_THRESHOLD;
       setScrolledToBottom(isAtBottom);
     },
-    [containerHeight, messages.length, isLoading]
+    []
   );
 
   /**
@@ -147,7 +134,7 @@ export default function ChatArea({
     scrollTimeoutRef.current = setTimeout(() => {
       if (listRef.current) {
         const lastItemIndex = Math.max(0, messages.length - 1);
-        listRef.current.scrollToItem(lastItemIndex, 'end');
+        listRef.current.scrollToRow({ index: lastItemIndex, align: 'end' });
       }
     }, DEBOUNCE_DELAY);
 
@@ -173,7 +160,7 @@ export default function ChatArea({
     scrollTimeoutRef.current = setTimeout(() => {
       if (listRef.current) {
         const typingIndicatorIndex = messages.length;
-        listRef.current.scrollToItem(typingIndicatorIndex, 'end');
+        listRef.current.scrollToRow({ index: typingIndicatorIndex, align: 'end' });
       }
     }, 50);
 
@@ -195,9 +182,10 @@ export default function ChatArea({
   const rowComponent = ({
     index,
     style,
-    data,
-  }: RowComponentProps<RowProps>): React.ReactElement => {
-    const { messages: messageList, isLoading: loading, deepThinkingMode: isDeepThinking } = data;
+    messages: messageList,
+    isLoading: loading,
+    deepThinkingMode: isDeepThinking,
+  }: RowComponentProps<RowProps>): React.ReactElement | null => {
     const isLoadingIndicator = index === messageList.length && loading;
 
     if (isLoadingIndicator) {
@@ -222,7 +210,7 @@ export default function ChatArea({
               </div>
             </div>
           ) : (
-              <div className="typing-dots" aria-hidden="true">
+            <div className="typing-dots" aria-hidden="true">
               <span></span>
               <span></span>
               <span></span>
@@ -336,13 +324,12 @@ export default function ChatArea({
           </div>
         ) : containerHeight > 0 ? (
           <List
-            ref={listRef}
-            height={containerHeight}
-            itemCount={itemCount}
-            itemSize={MESSAGE_ITEM_HEIGHT}
-            width="100%"
+            listRef={listRef}
+            rowCount={itemCount}
+            rowHeight={MESSAGE_ITEM_HEIGHT}
+            style={{ width: "100%", height: containerHeight }}
             onScroll={handleScroll}
-            itemData={rowProps}
+            rowProps={rowProps}
             rowComponent={rowComponent}
           />
         ) : null}

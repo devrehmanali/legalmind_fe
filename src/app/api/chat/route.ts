@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
 
     // Create streaming response
     return await createStreamingResponse({
-      backendUrl: `${env.backendUrl}${API_ENDPOINTS.CHAT_QUERY}`,
+      backendUrl: `${env.backendUrl}${API_ENDPOINTS.CHAT_STREAM}`,
       requestBody: bodyObj,
       authHeader: request.headers.get("authorization") || undefined,
       cookieHeader,

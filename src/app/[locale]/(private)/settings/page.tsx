@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { DocumentsList } from '@/components/documents/documents-list';
+import { DocumentUpload } from '@/components/documents/document-upload';
 import { useRef, useState } from 'react';
 
 export default function SettingsPage() {
@@ -62,36 +63,8 @@ export default function SettingsPage() {
           <div className="settings-group">
             <h3>📄 Documents</h3>
 
-            {/* Upload Form */}
             <div className="upload-section" role="region" aria-label="Document upload">
-              <label htmlFor="file-input" className="upload-label">
-                Upload Document
-              </label>
-              <input
-                ref={fileInputRef}
-                id="file-input"
-                type="file"
-                onChange={handleFileSelect}
-                accept=".pdf,.txt,.doc,.docx"
-                className="sr-only"
-                aria-label="Select a document file to upload (PDF or text)"
-                aria-describedby="file-help"
-              />
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                className="upload-btn"
-                aria-label="Click to browse and upload a document"
-              >
-                Choose File
-              </button>
-              <p id="file-help" className="text-sm text-muted">
-                Supported formats: PDF, TXT, DOC, DOCX (max 50MB)
-              </p>
-              {uploadError && (
-                <div role="alert" className="upload-error">
-                  {uploadError}
-                </div>
-              )}
+              <DocumentUpload />
             </div>
 
             <DocumentsList />

@@ -138,7 +138,7 @@ class ApiClient {
     // Cache GET requests
     if ((fetchOptions.method || "GET") === "GET") {
       requestCache.set(cacheKey, requestPromise);
-      requestPromise.finally(() => {
+      requestPromise.catch(() => { }).finally(() => {
         // Clear cache after 5 minutes
         setTimeout(() => requestCache.delete(cacheKey), 1000 * 60 * 5);
       });
@@ -292,7 +292,7 @@ class ApiClient {
 
         // Refresh failed or already attempted - dispatch event and throw auth error
         console.error(`[ApiClient] ✗ 401 error, refresh failed or already attempted. Body:`, errorBody);
-        
+
         // Dispatch global event so UI can show error toast and redirect to login
         if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
           const message = parsedError?.error?.message || parsedError?.message || 'Your session has expired';
@@ -493,23 +493,26 @@ class ApiClient {
       onError?: (error: Error) => void;
     },
     signal?: AbortSignal,
-    attempt: number = 1
+    attempt: number = 1,
+    options: RequestInit = {}
   ): Promise<void> {
     const url = `${this.baseUrl}${endpoint}`;
 
     try {
       const response = await fetch(url, {
         method: "POST",
+        ...options,
         ...this.getClientRequestConfig(),
         headers: {
           ...this.getAuthHeaders(),
+          ...(options.headers || {}),
         },
         signal,
       });
 
       if (!response.ok) {
         const error = new Error(`Streaming failed: ${response.status}`);
-        
+
         // Retry on 5xx or 408 errors
         if (
           (response.status === 408 || (response.status >= 500 && response.status <= 599)) &&
@@ -520,7 +523,7 @@ class ApiClient {
             `[ApiClient] Streaming failed with ${response.status}, retrying in ${Math.round(delay)}ms (attempt ${attempt}/${this.retryConfig.maxRetries})`
           );
           await new Promise((resolve) => setTimeout(resolve, delay));
-          return this.streamWithEvents(endpoint, handlers, signal, attempt + 1);
+          return this.streamWithEvents(endpoint, handlers, signal, attempt + 1, options);
         }
 
         handlers.onError?.(error);
@@ -580,7 +583,7 @@ class ApiClient {
           `[ApiClient] Streaming network error, retrying in ${Math.round(delay)}ms (attempt ${attempt}/${this.retryConfig.maxRetries})`
         );
         await new Promise((resolve) => setTimeout(resolve, delay));
-        return this.streamWithEvents(endpoint, handlers, signal, attempt + 1);
+        return this.streamWithEvents(endpoint, handlers, signal, attempt + 1, options);
       }
 
       // Max retries exhausted or non-retryable error
@@ -616,10 +619,20 @@ class ApiClient {
     try {
       const data = JSON.parse(dataStr);
 
+      // Validate data is an object
+      if (!data || typeof data !== 'object') {
+        console.debug('[ApiClient] Invalid data object from SSE:', dataStr);
+        return;
+      }
+
       if (data.type === 'token') {
-        handlers.onToken?.(data.token || '');
-      } else if (data.type === 'citation') {
-        handlers.onCitation?.(data.citation);
+        handlers.onToken?.(String(data.token || ''));
+      } else if (data.type === 'citation' && data.citation) {
+        // Only call onCitation if citation data exists and is valid
+        const citation = data.citation;
+        if (citation && typeof citation === 'object' && citation.id && citation.source) {
+          handlers.onCitation?.(citation);
+        }
       } else if (data.type === 'error') {
         handlers.onError?.(new Error(data.message || 'Stream error'));
       } else if (data.type === 'done') {
